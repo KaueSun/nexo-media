@@ -4,13 +4,20 @@ set -euo pipefail
 : "${ANDROID_HOME:?SDK Android ausente}"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 mkdir -p build/evidencias
-sdkmanager --list > "$RUNNER_TEMP/pacotes.txt"
-# Prioriza TV e só usa Android comum se o repositório não listar uma imagem TV para esta API.
-image="$(awk -F ' *\\|' '{gsub(/^ +/,"",$1); print $1}' "$RUNNER_TEMP/pacotes.txt" | grep -E '^system-images;android-30;(android-tv|google-tv|default);x86(_64)?$' | sort -u | awk -F';' '{print ($3=="android-tv"?1:$3=="google-tv"?2:3), ($4=="x86_64"?1:2), $0}' | sort | awk 'NR==1 {print $3}')"
-test -n "$image"
+# O pacote TV x86 de API 30 pede licença de prévia. Usar imagem Android estável
+# em paisagem com entrada de teclado e controle, sem aceitar termos de prévia.
+image='system-images;android-30;default;x86_64'
 echo "Imagem selecionada: $image"
 sdkmanager "$image" 'emulator'
 echo no | avdmanager create avd -n nexo -k "$image" -f
+cat >> "$HOME/.android/avd/nexo.avd/config.ini" <<'AVD'
+hw.lcd.width=1280
+hw.lcd.height=720
+hw.lcd.density=213
+hw.dPad=yes
+hw.keyboard=yes
+hw.mainKeys=yes
+AVD
 if [[ -e /dev/kvm && ! -w /dev/kvm ]]; then
   sudo chgrp "$(id -gn)" /dev/kvm
   sudo chmod g+rw /dev/kvm
@@ -35,6 +42,8 @@ done
 test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
 adb shell getprop ro.build.fingerprint
 adb shell input keyevent 82
+adb shell wm dismiss-keyguard
+adb shell input keyevent KEYCODE_DPAD_DOWN
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0

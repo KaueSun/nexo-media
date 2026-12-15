@@ -33,15 +33,17 @@ jobs:
           cd app/build/outputs/apk/debug
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app-debug.apk | grep -E '^package:|^sdkVersion|^targetSdk|^launchable-activity|^leanback-launchable-activity'
-          cp app-debug.apk Nexo-Media-debug.apk
+          mkdir -p "$GITHUB_WORKSPACE/build/entrega"
+          cp app-debug.apk "$GITHUB_WORKSPACE/build/entrega/Nexo-Media-debug.apk"
+          cd "$GITHUB_WORKSPACE/build/entrega"
           sha256sum Nexo-Media-debug.apk | tee SHA256SUMS
       - uses: actions/upload-artifact@v6
         with:
           name: Nexo-Media-debug
           if-no-files-found: error
           path: |
-            app/build/outputs/apk/debug/Nexo-Media-debug.apk
-            app/build/outputs/apk/debug/SHA256SUMS
+            build/entrega/Nexo-Media-debug.apk
+            build/entrega/SHA256SUMS
       - name: Contar testes executados
         if: always()
         run: |
