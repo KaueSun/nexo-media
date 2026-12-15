@@ -44,6 +44,13 @@ Write-Host 'Se a TV pedir, autorize somente este computador.'
 & $Adb connect $serial
 if ($LASTEXITCODE -ne 0) { throw 'Nao conectou. Confira o IP e a depuracao ADB.' }
 try {
+    $ready = $false
+    for ($i=0; $i -lt 30; $i++) {
+        $state = & $Adb devices | Where-Object { $_ -match ('^' + [regex]::Escape($serial) + '\s+device$') }
+        if ($state) { $ready = $true; break }
+        Start-Sleep -Seconds 2
+    }
+    if (-not $ready) { throw 'A TV nao confirmou a conexao em 60 segundos. Confira rede e depuracao ADB.' }
     $device = Invoke-FireTvAdb shell getprop ro.product.model
     $api = Invoke-FireTvAdb shell getprop ro.build.version.sdk
     $build = Invoke-FireTvAdb shell getprop ro.build.display.id
@@ -52,7 +59,10 @@ try {
     if ($device -ne 'AFTKRT' -or $api -ne '30') { throw 'Este instalador espera Fire TV Stick 4K Max 2a geracao, API 30. Nenhum APK enviado.' }
     $result = Invoke-FireTvAdb install -r $Apk
     if ($result -notmatch 'Success') { throw "Instalacao nao confirmada. $result" }
-    Invoke-FireTvAdb shell am start -W -n br.nexo.media/.MainActivity
+    $launch = Invoke-FireTvAdb shell am start -W -n br.nexo.media/.MainActivity
+    Write-Output $launch
+    if ($launch -notmatch 'Status:\s*ok') { throw 'Instalacao efetuada, mas o inicio do aplicativo nao foi confirmado.' }
+    Write-Host 'Nexo Media instalado e aberto. Teste agora com o controle da TV.'
 } finally {
     & $Adb disconnect $serial
 }

@@ -1,35 +1,32 @@
-# Backlog priorizado
+# Backlog do MVP
 
-Legenda: ✅ feito e verificado · 🟡 escrito, **não verificado** (precisa de build/aparelho) · ⏳ não iniciado
+O [relatório](RELATORIO-DE-TESTES.md) registra os resultados da execução 5. A próxima etapa é o [teste no Fire TV Stick](GUIA-FIRE-TV.md).
 
-## F0 — Fundação
-| ID | Item | Status |
+| ID | Entrega | Situação em 15/12/2026 |
 |---|---|---|
-| F0-01 | Estrutura Gradle multi-módulo, `.gitignore`, wrapper | 🟡 (wrapper baixado; Gradle nunca rodou) |
-| F0-02 | CI GitHub Actions | 🟡 não executado |
-| F0-03 | **Spike de versões/compatibilidade Fire OS 8 + Compose TV** (atualizar `libs.versions.toml`, compilar `app/`) | ⏳ **próximo passo** |
-| F0-04 | Mock local sem credenciais | ✅ `MockCatalogRemote` (testado) |
-| F0-05 | Confirmar modelo/versão do Fire OS e habilitar instalação do APK | ⏳ (depende do aparelho) |
-| F0-06 | Repositório Git inicial / primeiro commit | ⏳ (decisão sua: onde hospedar) |
-## F1 — Navegação
-| F1-01 | Home com trilhos, busca, detalhes, foco D-pad, voltar | 🟡 escrito |
-| F1-02 | Restauração de foco/rolagem (T08) | 🟡 escrito |
-| F1-03 | Testes de UI Compose (foco) | ⏳ |
-## F2 — Catálogo
-| F2-01 | Repositório + cache LRU + fallback offline | ✅ |
-| F2-02 | TMDB (Bearer, limite de resposta, cancelamento) | 🟡 testes MockWebServer escritos, não rodados |
-| F2-03 | Persistir cache (Room) | ⏳ F4 (ADR-007) |
-## F3 — Provedores e playback
-| F3-01 | Registry com isolamento, timeout, concorrência | ✅ |
-| F3-02 | PlaybackPolicy (esquema/host/redirect) | ✅ |
-| F3-03 | Provedor demo | ✅ lógica · ⚠️ URLs nunca acessadas |
-| F3-04 | Media3 + rede com política + estados de erro | 🟡 escrito |
-| F3-05 | Validar MP4/HLS reais no aparelho (T09) | ⏳ |
-## F4–F7 (propostos, não implementados)
-- **F4** Room: favoritos, histórico, progresso por episódio, retomada, legendas/áudio; implementar `CatalogCache` persistente.
-- **F5** Jellyfin opcional (endpoint cadastrado, HTTPS preferido) e launcher de apps oficiais com verificação.
-- **F6** Nexo: gateway LAN autenticado, pareamento por código + confirmação na TV, comandos versionados com expiração/anti-replay, revogação. **Só após MVP validado.**
-- **F7** Desempenho (RNF03/05 medidos), acessibilidade, strings.xml/i18n, minificação, varredura de segredos (T18), auditoria de licenças, checklist físico completo.
+| F0-01 | Projeto multimódulo e wrapper | Verificados no CI |
+| F0-02 | GitHub Actions | Build, lint, testes e artefatos concluídos |
+| F0-03 | Compatibilidade de versões e compilação | APK gerado e executado no Android API 30. Fire OS pendente |
+| F0-04 | Catálogo sem credenciais | Testado em JVM e usado na emulação |
+| F0-05 | Modelo, Fire OS e instalação | **Próximo passo no aparelho** |
+| F0-06 | Git | Repositório privado criado |
+| F1-01 | Home, busca, detalhes e D-pad | Navegação básica passou no emulador. Falta teclado do Fire OS |
+| F1-02 | T08 | Foco restaurado na primeira fileira. Testar rolagem e demais fileiras na TV |
+| F1-03 | Testes Compose | Quatro testes instrumentados passaram com entrada por teclas |
+| F2-01 | Cache LRU e falha de rede | Testado em JVM |
+| F2-02 | TMDB opcional | Cinco testes com MockWebServer passaram. Serviço real e atribuição visual pendentes |
+| F2-03 | Cache persistente | Adiado para F4 conforme ADR-007 |
+| F3-01 | Isolamento de provedores | Testado em JVM |
+| F3-02 | Hosts e redirecionamentos | Regras e cliente HTTP testados, inclusive IP literal |
+| F3-03 | Provedor demo | Três fontes responderam. MP4 e HLS de Big Buck Bunny tocaram no emulador |
+| F3-04 | Media3 e recuperação | Pausa e retomada verificadas em emulação. Falta queda de rede |
+| F3-05 | Reprodução no Fire TV | Aguardando o aparelho físico |
 
-## Dívidas conhecidas
-- Logo/atribuição TMDB completos. · Strings fora de `strings.xml`. · Sem `ProGuard`. · Busca sem botão "tentar de novo". · IP literal contorna o `Dns` (ADR-010).
+## Após o aceite do MVP
+
+- **F4** inclui Room, favoritos, histórico, progresso por episódio, retomada, áudio e legendas.
+- **F5** inclui Jellyfin opcional e abertura de aplicativos oficiais com verificação.
+- **F6** inclui Nexo opcional, pareamento confirmado na TV, autenticação local, expiração, proteção contra repetição e revogação.
+- **F7** inclui otimização, acessibilidade, localização, minificação, auditoria de licenças e varredura de segredos.
+
+Também ficam em aberto a migração dos textos para `strings.xml`, a ação de tentar novamente na busca e a atribuição visual do TMDB.
