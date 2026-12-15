@@ -1,0 +1,2 @@
+# ADR-009 — Token TMDB embarcado
+**Status:** aceita com risco. Token v4 de leitura entra por `TMDB_READ_TOKEN` (fora do Git) e vai para `BuildConfig` — **extraível do APK**. Aceitável para uso pessoal; para distribuição, usar proxy (ADR-004 reavaliada). Enviado só no header `Authorization`, nunca na URL/log. Atribuição obrigatória exibida na Home quando ativo; **logo do TMDB ainda pendente** (RNF12).

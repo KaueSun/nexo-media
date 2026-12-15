@@ -1,0 +1,59 @@
+name: Nexo Media
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore: ['docs/**', '**.md']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Preparar SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
+      - name: Testar domínio, provedor e app, compilar APK e executar lint
+        run: bash gradlew --continue --console=plain :core:domain:test :providers:demo:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+      - name: Validar APK de demonstração
+        run: |
+          cd app/build/outputs/apk/debug
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app-debug.apk | grep -E '^package:|^sdkVersion|^targetSdk|^launchable-activity|^leanback-launchable-activity'
+          cp app-debug.apk Nexo-Media-debug.apk
+          sha256sum Nexo-Media-debug.apk | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexo-Media-debug
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/debug/Nexo-Media-debug.apk
+            app/build/outputs/apk/debug/SHA256SUMS
+      - name: Contar testes executados
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          for module in ('core/domain', 'providers/demo', 'app'):
+              suites = [ET.parse(p).getroot() for p in pathlib.Path(module).glob('build/test-results/*/TEST-*.xml')]
+              print(module, {k: sum(int(s.get(k, 0)) for s in suites) for k in ('tests', 'skipped', 'failures', 'errors')})
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorios
+          path: |
+            **/build/reports/tests/**
+            **/build/test-results/**/TEST-*.xml
+            app/build/reports/lint-results-debug.*
