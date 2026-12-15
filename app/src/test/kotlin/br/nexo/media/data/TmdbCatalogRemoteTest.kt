@@ -52,4 +52,13 @@ class TmdbCatalogRemoteTest {
         assertNull(remote.details("tmdb:person:1"))
         assertNull(remote.details("tmdb:movie:abc"))
     }
+
+    @Test fun `T06 corpo maior que 2 MiB e rejeitado antes do parsing`() {
+        assertFailsWith<IOException> {
+            withServer { server, remote ->
+                server.enqueue(MockResponse().setBody(" ".repeat(2 * 1024 * 1024 + 1)))
+                remote.trending()
+            }
+        }
+    }
 }

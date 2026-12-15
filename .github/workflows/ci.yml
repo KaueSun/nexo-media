@@ -24,19 +24,8 @@ jobs:
       - name: Preparar SDK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools'
-      - name: Conferir fontes públicas de teste
-        continue-on-error: true
-        run: |
-          for url in \
-            https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4 \
-            https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4 \
-            https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8 \
-            https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4 \
-            https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4 \
-            https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4; do
-            echo "Fonte $url"
-            curl -sS --range 0-511 --max-time 8 --max-filesize 65536 -o /tmp/primeiros-bytes -w 'HTTP %{http_code} %{content_type}\n' "$url" && head -c 16 /tmp/primeiros-bytes | od -An -tx1 || true
-          done
+      - name: Validar script da TV
+        run: bash -n tools/testar-tv.sh
       - name: Testar domínio, provedor e app, compilar APK e executar lint
         run: bash gradlew --continue --console=plain :core:domain:test :providers:demo:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
       - name: Validar APK de demonstração
@@ -70,3 +59,15 @@ jobs:
             **/build/reports/tests/**
             **/build/test-results/**/TEST-*.xml
             app/build/reports/lint-results-debug.*
+
+      - name: Compilar testes de controle e player
+        run: bash gradlew --console=plain :app:assembleDebugAndroidTest
+      - name: Executar no emulador API 30
+        timeout-minutes: 12
+        run: bash tools/testar-tv.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: emulador-api30
+          path: build/evidencias/
+          if-no-files-found: ignore

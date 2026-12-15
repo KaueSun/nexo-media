@@ -70,8 +70,6 @@ private fun NativePlayer(uri: String, mimeType: String?, httpClient: OkHttpClien
             .build()
             .apply {
                 setMediaItem(MediaItem.Builder().setUri(uri).apply { if (mimeType != null) setMimeType(mimeType) }.build())
-                playWhenReady = true
-                prepare()
             }
     }
 
@@ -80,6 +78,8 @@ private fun NativePlayer(uri: String, mimeType: String?, httpClient: OkHttpClien
             override fun onPlayerError(error: PlaybackException) { playbackError = true } // T10
         }
         player.addListener(listener)
+        player.playWhenReady = true
+        player.prepare()
         onDispose {
             player.removeListener(listener)
             player.release() // T17: libera recursos ao sair
@@ -106,10 +106,12 @@ private fun NativePlayer(uri: String, mimeType: String?, httpClient: OkHttpClien
                     controllerShowTimeoutMs = 4_000
                     keepScreenOn = true
                     isFocusable = true
-                    requestFocus() // controles por D-pad / teclas de mídia do controle remoto
+                    post { if (isAttachedToWindow) requestFocus() }
                 }
             },
             update = { it.player = player },
+            onReset = null,
+            onRelease = { it.player = null },
         )
     }
 }

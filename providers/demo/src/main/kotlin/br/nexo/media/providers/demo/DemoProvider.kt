@@ -16,7 +16,7 @@ class DemoProvider : ContentProvider {
     private data class Media(val catalogId: String, val offerId: String, val label: String, val uri: String, val mime: String, val attribution: String)
 
     private val media = listOf(
-        Media(BIG_BUCK_BUNNY_ID, "demo:bbb:mp4", "MP4 180p", "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4", "video/mp4", BBB_CREDIT),
+        Media(BIG_BUCK_BUNNY_ID, "demo:bbb:mp4", "MP4 720p · amostra de 10 s", "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4", "video/mp4", BBB_CREDIT),
         Media(BIG_BUCK_BUNNY_ID, "demo:bbb:hls", "HLS adaptativo", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", "application/x-mpegURL", BBB_CREDIT),
         Media(SINTEL_ID, "demo:sintel:trailer", "Trailer 480p", "https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4", "video/mp4", SINTEL_CREDIT),
     )
@@ -40,7 +40,7 @@ class DemoProvider : ContentProvider {
         private const val SINTEL_CREDIT = "Sintel © Blender Foundation | durian.blender.org — CC BY 3.0"
 
         /** Hosts que a PlaybackPolicy deve aprovar para este provedor. */
-        val APPROVED_HOSTS: Set<String> = setOf("download.blender.org", "test-streams.mux.dev")
+        val APPROVED_HOSTS: Set<String> = setOf("download.blender.org", "test-streams.mux.dev", "test-videos.co.uk")
         val ALL_OFFER_IDS: List<String> = listOf("demo:bbb:mp4", "demo:bbb:hls", "demo:sintel:trailer")
     }
 }

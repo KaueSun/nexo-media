@@ -25,9 +25,10 @@ android {
         applicationId = "br.nexo.media"
         minSdk = 28
         targetSdk = 35
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "TMDB_READ_TOKEN", "\"${tmdbToken.replace("\"", "")}\"")
+        buildConfigField("String", "TMDB_READ_TOKEN", "\"$tmdbToken\"")
     }
 
     compileOptions {
@@ -74,5 +75,9 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
     debugImplementation(libs.compose.ui.test.manifest)
 }
