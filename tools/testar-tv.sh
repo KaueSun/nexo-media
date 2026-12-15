@@ -9,8 +9,10 @@ mkdir -p build/evidencias
 image='system-images;android-30;default;x86_64'
 echo "Imagem selecionada: $image"
 sdkmanager "$image" 'emulator'
-echo no | avdmanager create avd -n nexo -k "$image" -f
-cat >> "$HOME/.android/avd/nexo.avd/config.ini" <<'AVD'
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | avdmanager create avd -n nexo -k "$image" -p "$ANDROID_AVD_HOME/nexo.avd" -f
+cat >> "$ANDROID_AVD_HOME/nexo.avd/config.ini" <<'AVD'
 hw.lcd.width=1280
 hw.lcd.height=720
 hw.lcd.density=213
